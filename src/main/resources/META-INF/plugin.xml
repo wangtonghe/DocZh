@@ -2,7 +2,7 @@
   <id>local.doczh</id>
   <name>注译 · Javadoc 中文阅读器</name>
   <vendor url="https://github.com/wangtonghe">wangtonghe</vendor>
-  <version>0.0.1</version>
+  <version>0.0.2</version>
   <idea-version since-build="261"/>
   <depends>com.intellij.modules.platform</depends>
   <depends>com.intellij.java</depends>
@@ -10,13 +10,15 @@
     <p>在 Java 源码原位阅读中文 Javadoc。不改动源文件，也可用于只读依赖源码。</p>
     <ul>
       <li>右键翻译方法说明、参数、返回值和异常，再次执行恢复英文。</li>
-      <li>按项目开启自动翻译，滚动停下后按需处理可见的方法注释。</li>
+      <li>按项目开启自动翻译，滚动停下后按需处理可见的类、接口和方法注释。</li>
       <li>在设置 → 工具 → 注译中配置 OpenAI 兼容的 Chat Completions 服务。</li>
     </ul>
     <p>翻译会将待译注释及其中的标识符发送到配置的服务，可能产生费用。自动模式默认关闭。</p>
     <p><a href="https://github.com/wangtonghe/DocZh">使用指南</a> · <a href="https://github.com/wangtonghe/DocZh/releases">下载与更新</a> · <a href="https://github.com/wangtonghe/DocZh/issues">反馈问题</a></p>
   ]]></description>
   <change-notes><![CDATA[
+    <p><b>0.0.2 · 文档渲染兼容</b></p>
+    <p>自动翻译覆盖接口和类说明，支持 IDEA 渲染后的 Javadoc。关闭自动模式或恢复英文时还原原生文档视图。</p>
     <p><b>0.0.1 · 首个公开预览版</b></p>
     <ul>
       <li>在 Java 源码和依赖源码中原位切换中英文方法说明。</li>

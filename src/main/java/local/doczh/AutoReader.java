@@ -59,10 +59,8 @@ public final class AutoReader implements EditorFactoryListener {
         e.getContentComponent().removeHierarchyListener(session);
         e.getDocument().removeDocumentListener(session);
         if (restore) {
-            var folds=e.getFoldingModel();
-            folds.runBatchFoldingOperation(() -> {
-                for (var r:session.generated) if (r.isValid()) folds.removeFoldRegion(r);
-            });
+            // 恢复原生文档要在插件折叠移除后执行，不能嵌入同一批折叠操作。
+            for (var r:session.generated) if (r.isValid()) Toggle.remove(e,r);
         }
     }
 
@@ -139,11 +137,16 @@ public final class AutoReader implements EditorFactoryListener {
                 if (seen.contains(line)) continue;
                 int offset=doc.getLineStartOffset(line), limit=doc.getLineEndOffset(line);
                 while (offset<limit && Character.isWhitespace(doc.getCharsSequence().charAt(offset))) offset++;
-                if (offset>=limit || editor.getFoldingModel().getCollapsedRegionAtOffset(offset)!=null) continue;
+                if (offset>=limit) continue;
+                // IDEA 将渲染后的 Javadoc 表示为自定义折叠。只允许这种折叠，跳过手动收起的代码。
+                var collapsed=editor.getFoldingModel().getCollapsedRegionAtOffset(offset);
+                if (collapsed!=null && Toggle.renderedItem(collapsed)==null) continue;
                 char firstChar=doc.getCharsSequence().charAt(offset);
                 if (firstChar!='/' && firstChar!='*' && y!=area.y) continue;
                 var comment=PsiTreeUtil.getParentOfType(file.findElementAt(offset),PsiDocComment.class,false);
-                if (comment==null || !(comment.getOwner() instanceof PsiMethod)) continue;
+                if (comment==null) continue;
+                var owner=comment.getOwner();
+                if (!(owner instanceof PsiMethod) && !(owner instanceof PsiClass)) continue;
                 var range=comment.getTextRange();
                 int first=doc.getLineNumber(range.getStartOffset()), last=doc.getLineNumber(range.getEndOffset());
                 if (!seen.add(first) || range.getLength()<5 || range.getLength()>12000) continue;
@@ -167,6 +170,8 @@ public final class AutoReader implements EditorFactoryListener {
                         if (!finish(token,stamp)) return;
                         int start=editor.logicalPositionToXY(new LogicalPosition(first,0)).y;
                         int end=editor.logicalPositionToXY(new LogicalPosition(last,0)).y+editor.getLineHeight();
+                        var region=editor.getFoldingModel().getCollapsedRegionAtOffset(editor.getDocument().getLineStartOffset(first));
+                        if (region instanceof CustomFoldRegion rendered) end=Math.max(end,start+rendered.getHeightInPixels());
                         Rectangle view=editor.getScrollingModel().getVisibleArea();
                         if (end>view.y && start<view.y+view.height) {
                             var fold=Toggle.show(editor,first,last,indent,lines);

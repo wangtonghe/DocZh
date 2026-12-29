@@ -1,6 +1,9 @@
 package local.doczh;
 
 import com.intellij.codeInsight.hint.HintManager;
+import com.intellij.codeInsight.documentation.render.DocRenderItem;
+import com.intellij.codeInsight.documentation.render.DocRenderer;
+import com.intellij.codeInsight.documentation.render.MutableDocRenderItem;
 import com.intellij.openapi.actionSystem.*;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.editor.*;
@@ -15,6 +18,7 @@ import java.util.List;
 
 /** 在当前编辑器中按需切换注释，后台翻译不持有 PSI，也不写 Document。 */
 public final class Toggle extends DumbAwareAction {
+    private static final Key<DocRenderItem> ORIGINAL = Key.create("doczh.original.render");
     private static final Key<Boolean> BUSY = Key.create("doczh.busy");
     private static final Key<Boolean> LISTENING = Key.create("doczh.listening");
 
@@ -95,17 +99,47 @@ public final class Toggle extends DumbAwareAction {
         return r.isValid() && r instanceof CustomFoldRegion c && c.getRenderer() instanceof ChineseView;
     }
 
+    static DocRenderItem renderedItem(FoldRegion region) {
+        if (region instanceof CustomFoldRegion custom && custom.getRenderer() instanceof DocRenderer renderer)
+            return renderer.getItem();
+        return null;
+    }
+
+    private static void restore(DocRenderItem item) {
+        if (item!=null && item.getHighlighter().isValid() && item.getFoldRegion()==null) item.toggle();
+    }
+
     static void remove(Editor e,FoldRegion r) {
+        var original=r.getUserData(ORIGINAL);
         var folding = e.getFoldingModel();
         folding.runBatchFoldingOperation(() -> folding.removeFoldRegion(r));
+        restore(original);
     }
 
     static CustomFoldRegion show(Editor e,int first,int last,String indent,List<String> lines) {
         var folding = e.getFoldingModel();
         var view = new ChineseView(e,indent,lines);
         CustomFoldRegion[] added = new CustomFoldRegion[1];
-        folding.runBatchFoldingOperation(() -> added[0]=folding.addCustomLinesFolding(first,last,view));
+        // 在译文通过校验后才让出原来的渲染区域。失败或切回英文时还原这一条，不更改 IDE 偏好。
+        var doc=e.getDocument();
+        var region=folding.getCollapsedRegionAtOffset(doc.getLineStartOffset(first)+indent.length());
+        var original=renderedItem(region);
+        if (region!=null && (original==null || doc.getLineNumber(region.getStartOffset())!=first
+            || doc.getLineNumber(region.getEndOffset())!=last)) return null;
+        if (original!=null) {
+            // 仅对单条注释打开渲染时，IDE 会在切换时清空 HTML。保留原文以便立即恢复。
+            String html=original.getTextToRender();
+            original.toggle();
+            if (html!=null && original instanceof MutableDocRenderItem mutable && original.getTextToRender()==null)
+                mutable.setTextToRender(html);
+        }
+        try {
+            folding.runBatchFoldingOperation(() -> added[0]=folding.addCustomLinesFolding(first,last,view));
+        } finally {
+            if (added[0]==null) restore(original);
+        }
         if (added[0]==null) return null;
+        if (original!=null) added[0].putUserData(ORIGINAL,original);
         if (e.getUserData(LISTENING)==null) {
             e.putUserData(LISTENING,true);
             // 编辑发生后撤销旧译文，避免在变化的代码上展示过期内容。

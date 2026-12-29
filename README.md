@@ -1,6 +1,6 @@
 # <img src="src/main/resources/META-INF/pluginIcon.svg" width="36" alt=""> 注译 · Javadoc 中文阅读器
 
-[下载 0.0.1 预览版](https://github.com/wangtonghe/DocZh/releases/download/v0.0.1/DocZh-0.0.1.jar) · [版本记录](CHANGELOG.md) · [反馈问题](https://github.com/wangtonghe/DocZh/issues) · [MIT](LICENSE)
+[下载 0.0.2 预览版](https://github.com/wangtonghe/DocZh/releases/download/v0.0.2/DocZh-0.0.2.jar) · [版本记录](CHANGELOG.md) · [反馈问题](https://github.com/wangtonghe/DocZh/issues) · [MIT](LICENSE)
 
 在 IntelliJ IDEA 里读 Java 源码时，直接在英文注释的位置显示中文。再次执行即可恢复原文，源文件和依赖 JAR 保持不变。适合读第三方库、JDK 源码和项目中的英文方法文档。
 
@@ -22,9 +22,9 @@
 
 在「工具」或编辑器右键菜单中勾选「注译 · 自动翻译可见 JavaDoc（当前项目）」。新项目默认关闭，选择按项目与接口地址记忆。
 
-- 当前页和新打开的 Java 文件都会生效。暂停滚动约 450 毫秒后逐条处理可见且展开的方法和构造器注释。依赖需要附带源码。类和字段注释可手动翻译。
+- 当前页和新打开的 Java 文件都会生效。暂停滚动约 450 毫秒后逐条处理可见的类、接口、方法和构造器注释，包括 IDEA 渲染后的文档。依赖需要附带源码。字段注释可手动翻译。
 - 暂时想看某条英文时，再次执行手动翻译。只要文件内容保持不变，该标签页不会自动重译这条注释。关掉模式将撤销自动译文，保留手动译文。
-- 显示冲突时，请先展开英文注释并关闭 IDEA 的文档渲染。接口失败时当前标签页暂停自动调用，修复配置后重新开启即可。
+- 手动折叠的源码不会自动展开。接口失败时当前标签页暂停自动调用，修复配置后重新开启即可。
 
 ## 接口和隐私
 
