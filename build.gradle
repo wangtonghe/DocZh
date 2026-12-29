@@ -1,0 +1,55 @@
+plugins { id 'java' }
+
+// 使用用户指定的 IDEA SDK，只编译插件代码，禁止将 IDE 和第三方库打入插件。
+def sdk = file(providers.environmentVariable('IDEA_HOME').getOrElse('/Applications/IntelliJ IDEA.app/Contents'))
+def descriptor = file('src/main/resources/META-INF/plugin.xml')
+def release = (descriptor.text =~ /<version>([0-9]+\.[0-9]+\.[0-9]+)<\/version>/)
+if (!release.find()) throw new GradleException('Missing numeric plugin version')
+version = release.group(1)
+group = 'io.github.wangtonghe'
+
+dependencies {
+    compileOnly fileTree(sdk) { include 'lib/*.jar', 'lib/modules/*.jar', 'plugins/java/lib/*.jar' }
+    testImplementation fileTree(sdk) { include 'lib/*gson*.jar' }
+}
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+    options.compilerArgs.add('-proc:none')
+    options.incremental = false
+}
+compileJava.doFirst {
+    if (!new File(sdk, 'plugins/java/lib').isDirectory()) throw new GradleException('Set IDEA_HOME to the IntelliJ IDEA directory containing lib and plugins')
+}
+jar {
+    from('LICENSE') { into 'META-INF' }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+// 测试在回环地址启动一次性服务，不需要模型账号，也不调用外部服务。
+tasks.register('regression', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'local.doczh.Regression'
+    enableAssertions = true
+}
+test {
+    dependsOn regression
+    exclude '**/*'
+    failOnNoDiscoveredTests = false
+}
+tasks.register('verifyRelease') {
+    dependsOn jar
+    doLast {
+        def archive = tasks.jar.archiveFile.get().asFile
+        def paths = zipTree(archive).files
+        assert paths.any { it.name == 'pluginIcon.svg' }
+        assert paths.any { it.name == 'plugin.xml' }
+        assert paths.any { it.name == 'AutoMode.class' }
+        assert !paths.any { it.name == 'Regression.class' }
+        assert file('CHANGELOG.md').text.contains("## $version ")
+        assert file('updatePlugins.xml').text.contains("version=\"$version\"")
+        assert file('updatePlugins.xml').text.contains("/download/v$version/${archive.name}")
+    }
+}
+check.dependsOn verifyRelease

@@ -1,0 +1,42 @@
+<idea-plugin url="https://github.com/wangtonghe/DocZh">
+  <id>local.doczh</id>
+  <name>注译 · Javadoc 中文阅读器</name>
+  <vendor url="https://github.com/wangtonghe">wangtonghe</vendor>
+  <version>0.0.1</version>
+  <idea-version since-build="261"/>
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.java</depends>
+  <description><![CDATA[
+    <p>在 Java 源码原位阅读中文 Javadoc。不改动源文件，也可用于只读依赖源码。</p>
+    <ul>
+      <li>右键翻译方法说明、参数、返回值和异常，再次执行恢复英文。</li>
+      <li>按项目开启自动翻译，滚动停下后按需处理可见的方法注释。</li>
+      <li>在设置 → 工具 → 注译中配置 OpenAI 兼容的 Chat Completions 服务。</li>
+    </ul>
+    <p>翻译会将待译注释及其中的标识符发送到配置的服务，可能产生费用。自动模式默认关闭。</p>
+    <p><a href="https://github.com/wangtonghe/DocZh">使用指南</a> · <a href="https://github.com/wangtonghe/DocZh/releases">下载与更新</a> · <a href="https://github.com/wangtonghe/DocZh/issues">反馈问题</a></p>
+  ]]></description>
+  <change-notes><![CDATA[
+    <p><b>0.0.1 · 首个公开预览版</b></p>
+    <ul>
+      <li>在 Java 源码和依赖源码中原位切换中英文方法说明。</li>
+      <li>支持可见区域自动翻译，处理强调、链接和行内代码。</li>
+      <li>新增连接测试、使用说明、问题反馈和版本更新入口。</li>
+    </ul>
+    <p>旧版 DocZh 1.x 用户请先卸载旧插件，再从磁盘安装此版本。</p>
+  ]]></change-notes>
+  <extensions defaultExtensionNs="com.intellij">
+    <editorFactoryListener implementation="local.doczh.AutoReader"/>
+    <applicationConfigurable parentId="tools" id="local.doczh.settings" displayName="注译 (DocZh)" instance="local.doczh.Settings"/>
+  </extensions>
+  <actions>
+    <action id="DocZh.Toggle" class="local.doczh.Toggle" text="翻译 JavaDoc / 恢复英文">
+      <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+      <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift Y"/>
+    </action>
+    <action id="DocZh.Auto" class="local.doczh.AutoMode" text="注译 · 自动翻译可见 JavaDoc（当前项目）" description="自动将当前项目及依赖中可见的 JavaDoc 发送到已配置的模型">
+      <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="DocZh.Toggle"/>
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+  </actions>
+</idea-plugin>
