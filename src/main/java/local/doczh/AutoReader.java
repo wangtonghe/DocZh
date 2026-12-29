@@ -2,6 +2,7 @@ package local.doczh;
 
 import com.intellij.codeInsight.hint.HintManager;
 import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.application.ReadAction;
 import com.intellij.openapi.editor.*;
 import com.intellij.openapi.editor.event.*;
 import com.intellij.openapi.project.Project;
@@ -76,7 +77,9 @@ public final class AutoReader implements EditorFactoryListener {
     private static final class Session implements VisibleAreaListener,HierarchyListener,DocumentListener {
         final Editor editor;
         final String address=Settings.address();
-        final Timer timer=new Timer(450,event -> scan());
+        // Swing Timer 在 EDT 回调时不保证持有 IntelliJ 读锁。仅在读操作内解析当前可见文档，
+        // submit 提交的网络任务只使用字符串快照，不随模型响应等待而持有读锁。
+        final Timer timer=new Timer(450,event -> ReadAction.run(this::scan));
         final Set<Integer> seen=new HashSet<>();
         final List<CustomFoldRegion> generated=new ArrayList<>();
         Future<?> task;
@@ -118,7 +121,8 @@ public final class AutoReader implements EditorFactoryListener {
             generated.clear();
         }
 
-        void scan() {
+        private void scan() {
+            ApplicationManager.getApplication().assertReadAccessAllowed();
             if (!active() || failed || task!=null) return;
             var area=editor.getScrollingModel().getVisibleArea();
             if (area.isEmpty()) return;

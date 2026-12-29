@@ -1,6 +1,6 @@
 # <img src="src/main/resources/META-INF/pluginIcon.svg" width="36" alt=""> 注译 · Javadoc 中文阅读器
 
-[下载 0.0.2 预览版](https://github.com/wangtonghe/DocZh/releases/download/v0.0.2/DocZh-0.0.2.jar) · [版本记录](CHANGELOG.md) · [反馈问题](https://github.com/wangtonghe/DocZh/issues) · [MIT](LICENSE)
+[下载 0.0.3 预览版](https://github.com/wangtonghe/DocZh/releases/download/v0.0.3/DocZh-0.0.3.jar) · [版本记录](CHANGELOG.md) · [反馈问题](https://github.com/wangtonghe/DocZh/issues) · [MIT](LICENSE)
 
 在 IntelliJ IDEA 里读 Java 源码时，直接在英文注释的位置显示中文。再次执行即可恢复原文，源文件和依赖 JAR 保持不变。适合读第三方库、JDK 源码和项目中的英文方法文档。
 
