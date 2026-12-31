@@ -76,7 +76,7 @@ public final class AutoReader implements EditorFactoryListener {
     /** 状态归属于一个打开的标签页。仅在 EDT 更新折叠，后台请求只使用注释快照。 */
     private static final class Session implements VisibleAreaListener,HierarchyListener,DocumentListener {
         final Editor editor;
-        final String address=Settings.address();
+        final Settings.Request config=Settings.request();
         // Swing Timer 在 EDT 回调时不保证持有 IntelliJ 读锁。仅在读操作内解析当前可见文档，
         // submit 提交的网络任务只使用字符串快照，不随模型响应等待而持有读锁。
         final Timer timer=new Timer(450,event -> ReadAction.run(this::scan));
@@ -169,7 +169,7 @@ public final class AutoReader implements EditorFactoryListener {
             pending=first;
             task=app.executeOnPooledThread(() -> {
                 try {
-                    var lines=new Translator(Settings.load(address)).translate(raw);
+                    var lines=new Translator(config.load()).translate(raw);
                     app.invokeLater(() -> {
                         if (!finish(token,stamp)) return;
                         int start=editor.logicalPositionToXY(new LogicalPosition(first,0)).y;
@@ -197,7 +197,7 @@ public final class AutoReader implements EditorFactoryListener {
         boolean finish(int token,long stamp) {
             if (epoch!=token) return false;
             task=null;
-            if (!active() || editor.getDocument().getModificationStamp()!=stamp) {
+            if (!active() || !config.current() || editor.getDocument().getModificationStamp()!=stamp) {
                 seen.remove(pending);
                 pending=-1;
                 return false;

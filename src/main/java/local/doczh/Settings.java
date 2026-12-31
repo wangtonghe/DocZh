@@ -12,6 +12,8 @@ import java.util.concurrent.atomic.AtomicReference;
 /** IDEA 应用级配置。普通设置仅包含地址和模型，密钥通过 Password Safe 分地址保存。 */
 public final class Settings implements Configurable {
     private static final String BASE="local.doczh.base", MODEL="local.doczh.model";
+    // EDT 写入；奇数表示配置正在保存（包括后台密钥更新），偶数表示已提交。
+    private static volatile long revision;
     final JTextField base=new JTextField(40), model=new JTextField(28);
     final JPasswordField key=new JPasswordField(32);
     final JCheckBox clear=new JCheckBox("清除当前地址保存的密钥");
@@ -23,13 +25,23 @@ public final class Settings implements Configurable {
     }
     static String address() { return read(BASE); }
 
-    static Endpoint load(String address) {
-        if (!address.equals(read(BASE))) throw new IllegalArgumentException("接口地址已变更");
-        return new Endpoint(address,read(MODEL),PasswordSafe.getInstance().getPassword(credentials(address)));
+    // 在 EDT 捕获地址、模型和版本；Password Safe 仍然只在后台读取。
+    static Request request() {
+        return new Request(address(),read(MODEL),revision);
     }
 
-    static Endpoint load() {
-        return load(address());
+    record Request(String address,String model,long revision) {
+        boolean current() {
+            return (revision & 1)==0 && revision==Settings.revision;
+        }
+
+        Endpoint load() {
+            if (!current()) throw new IllegalArgumentException("接口配置已变更");
+            String secret=PasswordSafe.getInstance().getPassword(credentials(address));
+            // 密钥读取可能阻塞；保存配置期间或保存后不得混用不同版本。
+            if (!current()) throw new IllegalArgumentException("接口配置已变更");
+            return new Endpoint(address,model,secret);
+        }
     }
 
     @Override public String getDisplayName() { return "注译 (DocZh)"; }
@@ -82,7 +94,17 @@ public final class Settings implements Configurable {
     @Override public void reset() {
         base.setText(read(BASE)); model.setText(read(MODEL)); key.setText(""); clear.setSelected(false); status.setText(" ");
     }
-    @Override public void apply() throws ConfigurationException { run(false); reset(); }
+    @Override public void apply() throws ConfigurationException {
+        revision++;
+        try {
+            run(false);
+            reset();
+        } finally {
+            revision++;
+            // 保存成功或失败，都让自动会话重新捕获已提交配置。
+            AutoReader.refresh(null);
+        }
+    }
 
     private void run(boolean test) throws ConfigurationException {
         String url=base.getText().strip(), id=model.getText().strip(), secret=new String(key.getPassword()).strip();
@@ -105,7 +127,6 @@ public final class Settings implements Configurable {
         if (!test) {
             var props=PropertiesComponent.getInstance();
             props.setValue(MODEL,id); props.setValue(BASE,url);
-            AutoReader.refresh(null);
         }
     }
 }
