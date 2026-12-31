@@ -1,9 +1,9 @@
 <plugins>
-  <plugin id="local.doczh" version="0.0.3" url="https://github.com/wangtonghe/DocZh/releases/download/v0.0.3/DocZh-0.0.3.jar">
+  <plugin id="local.doczh" version="0.0.4" url="https://github.com/wangtonghe/DocZh/releases/download/v0.0.4/DocZh-0.0.4.jar">
     <idea-version since-build="261"/>
     <name>注译 · Javadoc 中文阅读器</name>
     <vendor>wangtonghe</vendor>
     <description>在源码原位显示中文 Javadoc，支持只读依赖和按项目启用自动翻译。</description>
-    <change-notes>修复自动扫描的读访问异常。支持渲染后的 Javadoc 和可见的类、接口说明，切回英文时恢复原生视图。</change-notes>
+    <change-notes>修复翻译期间切换接口配置可能导致请求使用新配置的问题，避免应用过期响应。</change-notes>
   </plugin>
 </plugins>

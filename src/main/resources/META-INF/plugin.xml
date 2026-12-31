@@ -2,7 +2,7 @@
   <id>local.doczh</id>
   <name>注译 · Javadoc 中文阅读器</name>
   <vendor url="https://github.com/wangtonghe">wangtonghe</vendor>
-  <version>0.0.3</version>
+  <version>0.0.4</version>
   <idea-version since-build="261"/>
   <depends>com.intellij.modules.platform</depends>
   <depends>com.intellij.java</depends>
@@ -17,6 +17,8 @@
     <p><a href="https://github.com/wangtonghe/DocZh">使用指南</a> · <a href="https://github.com/wangtonghe/DocZh/releases">下载与更新</a> · <a href="https://github.com/wangtonghe/DocZh/issues">反馈问题</a></p>
   ]]></description>
   <change-notes><![CDATA[
+    <p><b>0.0.4 · 接口切换与翻译一致性</b></p>
+    <p>修复后台翻译在切换 API 地址、模型或密钥后可能使用新配置的问题。手动与自动翻译统一校验配置版本，忽略过期响应。</p>
     <p><b>0.0.3 · 自动翻译稳定性</b></p>
     <p>修复滚动或打开文件时，自动扫描在 IDEA 读操作之外访问源码结构的问题。</p>
     <p><b>0.0.2 · 文档渲染兼容</b></p>

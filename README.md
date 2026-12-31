@@ -1,6 +1,6 @@
 # <img src="src/main/resources/META-INF/pluginIcon.svg" width="36" alt=""> 注译 · Javadoc 中文阅读器
 
-[下载 0.0.3 预览版](https://github.com/wangtonghe/DocZh/releases/download/v0.0.3/DocZh-0.0.3.jar) · [版本记录](CHANGELOG.md) · [反馈问题](https://github.com/wangtonghe/DocZh/issues) · [MIT](LICENSE)
+[下载 0.0.4 预览版](https://github.com/wangtonghe/DocZh/releases/download/v0.0.4/DocZh-0.0.4.jar) · [版本记录](CHANGELOG.md) · [反馈问题](https://github.com/wangtonghe/DocZh/issues) · [MIT](LICENSE)
 
 在 IntelliJ IDEA 里读 Java 源码时，直接在英文注释的位置显示中文。再次执行即可恢复原文，源文件和依赖 JAR 保持不变。适合读第三方库、JDK 源码和项目中的英文方法文档。
 
@@ -36,7 +36,7 @@
 
 仅本机可用 HTTP，如 `http://127.0.0.1:11434/v1`。外部服务需支持 HTTPS、Bearer 鉴权和 `choices[0].message.content`。不支持 Responses API、URL 查询参数或自定义鉴权头。
 
-**请仅使用获准接收这些内容的模型。** 每条注释通常发一次请求，输入可能包括参数说明、标识符和内联代码。即使只露出一行，也可能发送这条注释的全部待译段落。不会上传整个 Java 文件。浏览更多方法会增加调用费用，关闭开关无法撤回已发送的请求。
+**请仅使用获准接收这些内容的模型。** 每条注释通常发一次请求，输入可能包括参数说明、标识符和内联代码。即使只露出一行，也可能发送这条注释的全部待译段落。不会上传整个 Java 文件。浏览更多方法会增加调用费用，关闭开关无法撤回已发送的请求。切换接口配置时，尚未取得完整配置的旧翻译任务将失效；旧响应不会再应用到编辑器。
 
 支持独占行的传统 `/** … */`，每条最多 12000 字符。代码块、复杂 HTML、混合语言和未通过校验的段落可能保留英文。模型可能误译否定或时序条件，重要行为请核对原文。
 

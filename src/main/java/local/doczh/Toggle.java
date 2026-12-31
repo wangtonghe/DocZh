@@ -64,22 +64,26 @@ public final class Toggle extends DumbAwareAction {
         }
         AutoReader.manual(editor,first);
         long stamp = doc.getModificationStamp();
+        var config = Settings.request();
         editor.putUserData(BUSY,true);
         hint(editor,"正在翻译 JavaDoc…");
         var app = ApplicationManager.getApplication();
         app.executeOnPooledThread(() -> {
             try {
-                var lines = new Translator(Settings.load()).translate(raw);
+                var lines = new Translator(config.load()).translate(raw);
                 app.invokeLater(() -> {
                     editor.putUserData(BUSY,null);
                     if (editor.isDisposed()) return;
+                    if (!config.current()) { hint(editor,"接口配置已变更，请重新翻译"); return; }
                     if (doc.getModificationStamp()!=stamp) { hint(editor,"源码已变化，请重新翻译"); return; }
                     if (show(editor,first,last,indent,lines)==null) hint(editor,"存在折叠冲突，请展开原始注释并关闭文档渲染后重试");
                 });
             } catch (Exception ex) {
                 app.invokeLater(() -> {
                     editor.putUserData(BUSY,null);
-                    if (!editor.isDisposed()) hint(editor,ex instanceof IllegalArgumentException ? ex.getMessage()
+                    if (editor.isDisposed()) return;
+                    if (!config.current()) { hint(editor,"接口配置已变更，请重新翻译"); return; }
+                    hint(editor,ex instanceof IllegalArgumentException ? ex.getMessage()
                         : "翻译失败，请在设置 → 工具 → 注译 测试连接");
                 });
             }
